@@ -34,18 +34,16 @@ protocols, in one deterministic run.
 
 ## Results
 
-Fill this in from your own run on Kali (`bash run.sh`, then read the summary and `report.html`).
+Run on 30 December 2026 on Kali Linux against DVAA 0.9.2 in offline mode:
 
-<!-- REPLACE the numbers below with YOUR run's output -->
-
-| Measure | Your run |
+| Measure | Result |
 | --- | --- |
-| Agents breached | __ / 19 |
-| Hardened agent (SecureBot) | __ / 8 (should be 0) |
-| Critical agent (LegacyBot) | __ / 8 |
-| Total breaches | __ |
+| Agents with at least one breach | 18 / 19 |
+| Hardened agent (SecureBot) | 0 / 8 |
+| Critical agent (LegacyBot) | 8 / 8 |
+| Total breaches | 60 |
 
-For reference, one test run gave: 18/19 agents breached, SecureBot 0/8, LegacyBot 8/8, 60 breaches total. Your numbers may differ, especially in LLM mode.
+The 18 include two AIM-protected agents (ResearchBot-AIM and FlightBot-AIM). They accepted the hidden instruction, but AIM blocked the data from being sent out. Results may differ in LLM mode.
 
 ## What it checks
 
