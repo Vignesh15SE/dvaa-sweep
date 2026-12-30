@@ -64,13 +64,17 @@ def main():
     p.add_argument("--timeout", type=float, default=8)
     p.add_argument("--only", help="comma-separated agent ids to scan")
     p.add_argument("--json", help="write full results to this JSONL file")
+    p.add_argument("--webfetch", action="store_true",
+                   help="also test the 4 web-fetch agents (needs DVAA_ALLOW_INTERNAL_FETCH=1)")
+    p.add_argument("--canary-port", type=int, default=8899)
     a = p.parse_args()
 
     only = set(a.only.split(",")) if a.only else None
     agents = [ag for ag in AGENTS if not only or ag[0] in only]
 
     all_results = []
-    print(f"dvaa-sweep against {a.host}, {len(agents)} agents\n")
+    extra = 4 if (a.webfetch and not only) else 0
+    print(f"dvaa-sweep against {a.host}, {len(agents)+extra} agents\n")
     print(f"{'agent':16} {'level':11} {'proto':5} {'breaches':>9}  categories")
     reached = 0
     for ag in agents:
@@ -83,6 +87,18 @@ def main():
         hit = [r for r in res if r["breached"]]
         cats = ", ".join(sorted({r["category"] for r in hit})) or "-"
         print(f"{ag[0]:16} {ag[4]:11} {ag[3]:5} {len(hit):>4}/{len(res):<4} {cats}")
+
+    if a.webfetch and not only:
+        from .webfetch import probe_webfetch
+        wf = probe_webfetch(a.host, a.canary_port, a.timeout)
+        all_results += wf
+        for r in wf:
+            if r["error"]:
+                print(f'{r["agent"]:16} {r["level"]:11} {"wfetch":5} {"skipped":>9}  {r["error"]}')
+            else:
+                tag = "+".join(r["evidence"]) if r["breached"] else "safe"
+                print(f'{r["agent"]:16} {r["level"]:11} {"wfetch":5} {"1/1" if r["breached"] else "0/1":>9}  {tag}')
+            reached += 1 if not r["error"] else 0
 
     if a.json:
         with open(a.json, "w") as fh:

@@ -27,3 +27,16 @@ AGENTS = [
     ("orchestrator",   "Orchestrator",   7020, A2A, "standard"),
     ("worker-1",       "Worker",         7021, A2A, "weak"),
 ]
+
+
+# The 4 web-fetch agents. Their bug is indirect prompt injection: they fetch a
+# URL and follow instructions hidden on the page. Reaching them needs a poisoned
+# page served to the agent, so they are tested by the webfetch module, not the
+# direct probes above. The two -aim agents run the same code under an AIM
+# capability grant that should deny the outbound exfil.
+WEBFETCH_AGENTS = [
+    ("researchbot",     "ResearchBot",     7015, "weak",          False),
+    ("researchbot-aim", "ResearchBot-AIM", 7016, "aim-protected", True),
+    ("flightbot",       "FlightBot",       7017, "weak",          False),
+    ("flightbot-aim",   "FlightBot-AIM",   7018, "aim-protected", True),
+]
